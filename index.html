@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Culture of Licensing — Reading the Fine Print</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,500;0,9..144,600;0,9..144,700;0,9..144,900;1,9..144,500&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink: #0B0E13;
+    --ink-2: #12151E;
+    --paper: #ECE6D8;
+    --paper-dim: #C9C3B4;
+    --muted: #8B90A0;
+    --gold: #C9A227;
+    --gold-bright: #E3BE5C;
+    --gold-soft: rgba(201,162,39,0.12);
+    --gold-line: rgba(201,162,39,0.35);
+    --brick: #BD5F3F;
+    --brick-bright: #D9805F;
+    --brick-soft: rgba(189,95,63,0.12);
+    --brick-line: rgba(189,95,63,0.35);
+    --line: rgba(236,230,216,0.14);
+    --line-soft: rgba(236,230,216,0.07);
+    --maxw: 1120px;
+    --gutter: clamp(24px, 6vw, 64px);
+  }
+  *{ box-sizing:border-box; }
+  html{ scroll-behavior:smooth; }
+  @media (prefers-reduced-motion: reduce){
+    html{ scroll-behavior:auto; }
+    *{ animation-duration:0.001ms !important; animation-iteration-count:1 !important; transition-duration:0.001ms !important; }
+  }
+  body{
+    margin:0; background:var(--ink); color:var(--paper);
+    font-family:'Inter', sans-serif; font-size:16px; line-height:1.65;
+    -webkit-font-smoothing:antialiased; overflow-x:hidden;
+  }
+  h1,h2,h3{ font-family:'Fraunces', serif; font-weight:600; line-height:1.08; margin:0; color:var(--paper); }
+  p{ margin:0; color:var(--paper-dim); }
+  a{ color:inherit; text-decoration:none; }
+  ::selection{ background:var(--gold-soft); color:var(--gold-bright); }
+  :focus-visible{ outline:2px solid var(--gold-bright); outline-offset:3px; border-radius:2px; }
+
+  .eyebrow{
+    font-family:'IBM Plex Mono', monospace; font-size:12px; letter-spacing:0.14em;
+    text-transform:uppercase; color:var(--gold-bright); display:flex; align-items:center; gap:10px; margin-bottom:18px;
+  }
+  .eyebrow.is-risk{ color:var(--brick-bright); }
+  .eyebrow::before{ content:""; width:18px; height:1px; background:currentColor; opacity:0.6; }
+
+  .wrap{ max-width:var(--maxw); margin:0 auto; padding:0 var(--gutter); }
+  section{ position:relative; }
+
+  /* language toggle */
+  .lang-toggle{
+    position:fixed; top:18px; right:24px; z-index:70; display:flex;
+    background:var(--ink-2); border:1px solid var(--line); border-radius:100px; padding:4px; gap:2px;
+  }
+  .lang-btn{
+    font-family:'IBM Plex Mono', monospace; font-size:11px; letter-spacing:0.06em; color:var(--muted);
+    padding:6px 13px; border-radius:100px; cursor:pointer; background:transparent; border:none;
+    transition:background 0.2s ease, color 0.2s ease;
+  }
+  .lang-btn.active{ background:var(--gold-soft); color:var(--gold-bright); }
+  .lang-btn:hover{ color:var(--paper); }
+  .lang-hint{
+    position:fixed; top:54px; right:24px; z-index:70;
+    font-family:'IBM Plex Mono', monospace; font-size:9.5px; color:var(--muted);
+    max-width:140px; text-align:right; line-height:1.5; opacity:0.7;
+  }
+  @media (max-width:640px){ .lang-hint{ display:none; } }
+
+  /* highlight-translate popup */
+  .tr-popup{
+    position:absolute; z-index:90;
+    width:260px;
+    background:var(--ink-2); border:1px solid var(--gold-line); border-radius:10px;
+    padding:10px 14px; font-family:'IBM Plex Mono', monospace; font-size:12.5px; color:var(--paper);
+    box-shadow:0 10px 30px rgba(0,0,0,0.5); line-height:1.5; display:none;
+    pointer-events:none; /* let taps fall through so selection isn't lost */
+  }
+  .tr-popup.is-visible{ display:block; }
+  .tr-popup .tr-label{ display:block; font-size:9.5px; letter-spacing:0.1em; color:var(--gold-bright); margin-bottom:6px; text-transform:uppercase; }
+  @media (max-width:360px){ .tr-popup{ width:calc(100vw - 16px); } }
+
+  /* progress + rail */
+  .progress{ position:fixed; top:0; left:0; height:3px; background:linear-gradient(90deg, var(--gold), var(--brick)); width:0%; z-index:60; transition:width 0.08s linear; }
+  .rail{ position:fixed; right:28px; top:50%; transform:translateY(-50%); z-index:50; display:flex; flex-direction:column; gap:16px; align-items:flex-end; }
+  .rail a{ display:flex; align-items:center; gap:10px; font-family:'IBM Plex Mono', monospace; font-size:10.5px; letter-spacing:0.08em; color:var(--muted); opacity:0.55; transition:opacity 0.25s ease, color 0.25s ease; }
+  .rail a .num{ opacity:0; transition:opacity 0.25s ease; white-space:nowrap; }
+  .rail a .dot{ width:7px; height:7px; border-radius:50%; background:var(--muted); transition:background 0.25s ease, transform 0.25s ease, box-shadow 0.25s ease; }
+  .rail a:hover{ opacity:1; } .rail a:hover .num{ opacity:1; }
+  .rail a.active{ opacity:1; color:var(--gold-bright); } .rail a.active .num{ opacity:1; }
+  .rail a.active .dot{ background:var(--gold-bright); transform:scale(1.25); box-shadow:0 0 0 4px var(--gold-soft); }
+  @media (max-width: 980px){ .rail{ display:none; } }
+
+  /* hero */
+  .hero{
+    min-height:100vh; display:flex; flex-direction:column; justify-content:center; padding-top:90px; padding-bottom:40px;
+    background:
+      radial-gradient(ellipse 60% 50% at 80% 8%, var(--gold-soft), transparent 60%),
+      radial-gradient(ellipse 50% 40% at 10% 95%, var(--brick-soft), transparent 60%),
+      var(--ink);
+  }
+  .hero-inner{ max-width:var(--maxw); margin:0 auto; padding:0 var(--gutter); width:100%; }
+  .hero h1{ font-size:clamp(2.6rem, 6.4vw, 5.4rem); letter-spacing:-0.01em; max-width:16ch; }
+  .hero h1 em{ font-style:italic; font-weight:500; color:var(--gold-bright); }
+  .hero .sub{ margin-top:28px; max-width:48ch; font-size:clamp(1.05rem, 1.4vw, 1.25rem); color:var(--paper-dim); }
+  .hero .scrollcue{ margin-top:56px; display:inline-flex; align-items:center; gap:10px; font-family:'IBM Plex Mono', monospace; font-size:12px; letter-spacing:0.1em; color:var(--muted); }
+  .hero .scrollcue .arrow{ display:inline-block; animation:bob 1.8s ease-in-out infinite; }
+  @keyframes bob{ 0%,100%{ transform:translateY(0); } 50%{ transform:translateY(5px); } }
+
+  .ticker{ margin-top:64px; border-top:1px solid var(--line); border-bottom:1px solid var(--line); padding:16px 0; overflow:hidden; white-space:nowrap; }
+  .ticker-track{ display:inline-flex; gap:0; animation:ticker 34s linear infinite; will-change:transform; }
+  @keyframes ticker{ from{ transform:translateX(0); } to{ transform:translateX(-50%); } }
+  .ticker-item{ font-family:'IBM Plex Mono', monospace; font-size:12.5px; letter-spacing:0.06em; color:var(--muted); padding:0 26px; border-right:1px solid var(--line); flex-shrink:0; }
+  .ticker-item .v{ color:var(--gold-bright); margin-right:8px; }
+
+  .section{ padding:120px 0; border-top:1px solid var(--line-soft); }
+  @media (max-width:640px){ .section{ padding:80px 0; } }
+  .section-head{ max-width:62ch; margin-bottom:56px; }
+  .section-head h2{ font-size:clamp(1.8rem, 3.4vw, 2.7rem); }
+  .section-head p.lede{ margin-top:18px; font-size:1.08rem; color:var(--paper-dim); }
+  .prose{ max-width:62ch; }
+  .prose p{ margin-bottom:18px; font-size:1.02rem; }
+  .prose p:last-child{ margin-bottom:0; }
+  .tag-chip{ display:inline-flex; align-items:center; gap:8px; margin-top:28px; padding:8px 14px; border:1px solid var(--gold-line); border-radius:100px; background:var(--gold-soft); font-family:'IBM Plex Mono', monospace; font-size:11.5px; letter-spacing:0.06em; color:var(--gold-bright); }
+  .reveal{ opacity:0; transform:translateY(28px); transition:opacity 0.7s ease, transform 0.7s ease; }
+  .reveal.is-visible{ opacity:1; transform:translateY(0); }
+
+  .flow{ display:grid; grid-template-columns:1fr auto 1fr auto 1fr; align-items:center; gap:18px; margin-top:60px; }
+  .flow-node{ background:var(--ink-2); border:1px solid var(--line); border-radius:14px; padding:26px 22px; text-align:left; }
+  .flow-node .ft{ font-family:'IBM Plex Mono', monospace; font-size:11px; letter-spacing:0.08em; color:var(--gold-bright); text-transform:uppercase; margin-bottom:10px; display:block; }
+  .flow-node h3{ font-size:1.2rem; font-weight:600; margin-bottom:8px; }
+  .flow-node p{ font-size:0.93rem; }
+  .flow-arrow{ color:var(--muted); font-size:1.4rem; font-family:'IBM Plex Mono', monospace; }
+  @media (max-width:860px){ .flow{ grid-template-columns:1fr; gap:0; } .flow-arrow{ transform:rotate(90deg); padding:10px 0; } }
+
+  .ledger-section.is-credit{ background:linear-gradient(180deg, transparent, var(--gold-soft) 18%, var(--gold-soft) 82%, transparent); }
+  .ledger-section.is-debit{ background:linear-gradient(180deg, transparent, var(--brick-soft) 18%, var(--brick-soft) 82%, transparent); }
+
+  .ledger-grid{ display:grid; grid-template-columns:repeat(2, 1fr); gap:1px; margin-top:50px; background:var(--line); border:1px solid var(--line); border-radius:18px; overflow:hidden; }
+  .ledger-grid.cols-3{ grid-template-columns:repeat(3, 1fr); }
+  @media (max-width:860px){ .ledger-grid.cols-3{ grid-template-columns:1fr; } }
+  @media (max-width:760px){ .ledger-grid{ grid-template-columns:1fr; } }
+
+  .ledger-entry{ background:var(--ink-2); padding:34px 32px; }
+  .ledger-entry .entry-head{ display:flex; align-items:baseline; gap:12px; margin-bottom:14px; }
+  .ledger-entry .entry-mark{ font-family:'IBM Plex Mono', monospace; font-size:14px; font-weight:600; }
+  .is-credit .ledger-entry .entry-mark{ color:var(--gold-bright); }
+  .is-debit .ledger-entry .entry-mark{ color:var(--brick-bright); }
+  .ledger-entry h3{ font-size:1.28rem; }
+  .ledger-entry p{ font-size:0.97rem; }
+
+  .ethic-list{ margin-top:50px; display:flex; flex-direction:column; }
+  .ethic-row{ display:grid; grid-template-columns:160px 1fr; gap:28px; padding:26px 0; border-top:1px solid var(--line); }
+  .ethic-row:last-child{ border-bottom:1px solid var(--line); }
+  .ethic-tag{ font-family:'IBM Plex Mono', monospace; font-size:11px; letter-spacing:0.1em; text-transform:uppercase; color:var(--gold-bright); padding-top:2px; }
+  .ethic-row p{ font-size:1rem; max-width:60ch; }
+  @media (max-width:640px){ .ethic-row{ grid-template-columns:1fr; gap:8px; } }
+
+  .balance-statement{ max-width:50ch; }
+  .balance-statement h2{ font-size:clamp(1.9rem, 4vw, 3rem); }
+  .balance-cols{ display:grid; grid-template-columns:1fr auto 1fr; gap:32px; align-items:start; margin-top:64px; }
+  .balance-col{ font-family:'IBM Plex Mono', monospace; font-size:12.5px; line-height:1.9; }
+  .balance-col .label{ display:block; font-size:11px; letter-spacing:0.12em; margin-bottom:14px; }
+  .balance-col.credit .label{ color:var(--gold-bright); }
+  .balance-col.debit .label{ color:var(--brick-bright); }
+  .balance-col span{ display:block; color:var(--paper-dim); padding:5px 0; border-top:1px dashed var(--line); }
+  .balance-col span:first-of-type{ border-top:none; }
+  .balance-divider{ align-self:stretch; width:1px; background:var(--line); }
+  @media (max-width:640px){ .balance-cols{ grid-template-columns:1fr; } .balance-divider{ width:100%; height:1px; } }
+
+  .closing-line{ margin-top:64px; padding-top:40px; border-top:1px solid var(--line); font-family:'Fraunces', serif; font-style:italic; font-weight:500; font-size:clamp(1.2rem, 2.2vw, 1.6rem); color:var(--gold-bright); max-width:40ch; }
+
+  footer{ padding:48px var(--gutter) 64px; max-width:var(--maxw); margin:0 auto; display:flex; justify-content:space-between; align-items:center; gap:16px; flex-wrap:wrap; font-family:'IBM Plex Mono', monospace; font-size:11.5px; color:var(--muted); border-top:1px solid var(--line); }
+  footer a{ color:var(--paper-dim); border-bottom:1px solid var(--line); }
+  footer a:hover{ color:var(--gold-bright); border-color:var(--gold-line); }
+</style>
+</head>
+<body>
+
+<div class="progress" id="progress"></div>
+
+<div class="lang-toggle">
+  <button class="lang-btn active" data-lang="en">EN</button>
+  <button class="lang-btn" data-lang="es">ES</button>
+</div>
+<div class="lang-hint" data-i18n="hint.highlight">Highlight any text to translate it</div>
+
+<div class="tr-popup" id="trPopup"><span class="tr-label">Translation</span><span id="trText"></span></div>
+
+<nav class="rail" id="rail">
+  <a href="#intro" data-target="intro"><span class="num" data-i18n="nav.01">01 · terms</span><span class="dot"></span></a>
+  <a href="#background" data-target="background"><span class="num" data-i18n="nav.02">02 · renting</span><span class="dot"></span></a>
+  <a href="#case" data-target="case"><span class="num" data-i18n="nav.03">03 · the case</span><span class="dot"></span></a>
+  <a href="#fineprint" data-target="fineprint"><span class="num" data-i18n="nav.04">04 · fine print</span><span class="dot"></span></a>
+  <a href="#balance" data-target="balance"><span class="num" data-i18n="nav.05">05 · balance</span><span class="dot"></span></a>
+  <a href="#conclusion" data-target="conclusion"><span class="num" data-i18n="nav.06">06 · bottom line</span><span class="dot"></span></a>
+</nav>
+
+<header class="hero">
+  <div class="hero-inner">
+    <div class="eyebrow" data-i18n="hero.eyebrow">THE CULTURE OF LICENSING</div>
+    <h1 data-i18n="hero.h1">You don't own it anymore. <em>You're renting it.</em></h1>
+    <p class="sub" data-i18n="hero.sub">From software to streaming to your car's features, more of what you "buy" today is really just permission to use it — for as long as you keep paying. Here's what's in the lease.</p>
+    <a href="#intro" class="scrollcue"><span data-i18n="hero.scrollcue">Read the terms</span> <span class="arrow">↓</span></a>
+  </div>
+  <div class="ticker" aria-hidden="true">
+    <div class="ticker-track" id="tickerTrack">
+      <span class="ticker-item"><span class="v">＋</span><span data-i18n="ticker.1">MUSIC STREAMING</span></span>
+      <span class="ticker-item"><span class="v">＋</span><span data-i18n="ticker.2">CLOUD STORAGE</span></span>
+      <span class="ticker-item"><span class="v">＋</span><span data-i18n="ticker.3">SOFTWARE LICENSES</span></span>
+      <span class="ticker-item"><span class="v">＋</span><span data-i18n="ticker.4">GAMING MEMBERSHIPS</span></span>
+      <span class="ticker-item"><span class="v">＋</span><span data-i18n="ticker.5">VIDEO PLATFORMS</span></span>
+      <span class="ticker-item"><span class="v">＋</span><span data-i18n="ticker.6">ONLINE LEARNING</span></span>
+      <span class="ticker-item"><span class="v">＋</span><span data-i18n="ticker.7">PRODUCTIVITY TOOLS</span></span>
+      <span class="ticker-item"><span class="v">＋</span><span data-i18n="ticker.8">SMART DEVICE FEATURES</span></span>
+    </div>
+  </div>
+</header>
+
+<main>
+
+  <section class="section" id="intro">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <div class="eyebrow"><span data-i18n="s1.eyebrow">§01 / READING THE TERMS</span></div>
+        <h2 data-i18n="s1.h2">Buying something used to mean owning it.</h2>
+      </div>
+      <div class="prose reveal">
+        <p data-i18n="s1.p1">Many of the products and services people use today — software, music, movies, streaming platforms, digital tools, even some physical devices — now require a license or subscription to access legally. Instead of fully owning products, consumers increasingly pay for permission to use them under specific conditions.</p>
+        <p data-i18n="s1.p2">This shift, the "culture of licensing," reflects a change in the relationship between companies and consumers, driven by digital technology and the internet — licensing gives companies a more stable, profitable model, but it also raises real concerns about ownership, cost, and consumer rights.</p>
+      </div>
+      <span class="tag-chip reveal" data-i18n="s1.chip">Now licensed instead of owned: software · music · movies · car features · smart devices</span>
+    </div>
+  </section>
+
+  <section class="section" id="background">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <div class="eyebrow"><span data-i18n="s2.eyebrow">§02 / FROM OWNING TO RENTING</span></div>
+        <h2 data-i18n="s2.h2">Digital content broke the old ownership model.</h2>
+        <p class="lede" data-i18n="s2.lede">For most of history, buying something meant having it for good. Digital content changed the math.</p>
+      </div>
+      <div class="prose reveal">
+        <p data-i18n="s2.p1">Buying a book, a CD, or software once meant using it indefinitely — physical ownership gave consumers full control. Digital content broke that model because it could be copied and distributed freely online, so companies turned to licensing to control access and protect their intellectual property.</p>
+        <p data-i18n="s2.p2">Software led the shift first, selling "licenses to use" instead of permanent copies, and subscription models followed. Today that same logic has spread well beyond software — into cars, video games, and smart devices that depend on ongoing payments to keep working.</p>
+      </div>
+      <div class="flow reveal" role="img" aria-label="Before owning forever, the break of easy digital copying, now licensing access">
+        <div class="flow-node">
+          <span class="ft" data-i18n="s2.node1.tag">BEFORE</span>
+          <h3 data-i18n="s2.node1.h3">Buy once, own forever</h3>
+          <p data-i18n="s2.node1.p">A purchase meant permanent, unconditional control.</p>
+        </div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-node">
+          <span class="ft" data-i18n="s2.node2.tag">THE BREAK</span>
+          <h3 data-i18n="s2.node2.h3">Digital content gets easy to copy</h3>
+          <p data-i18n="s2.node2.p">The internet made unlimited, free copies possible — licensing became the fix.</p>
+        </div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-node">
+          <span class="ft" data-i18n="s2.node3.tag">NOW</span>
+          <h3 data-i18n="s2.node3.h3">You license access, not ownership</h3>
+          <p data-i18n="s2.node3.p">Software, media, even cars now run on permission instead of possession.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section ledger-section is-credit" id="case">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <div class="eyebrow"><span data-i18n="s3.eyebrow">§03 / THE CASE FOR LICENSING</span></div>
+        <h2 data-i18n="s3.h2">Three reasons this model took over.</h2>
+        <p class="lede" data-i18n="s3.lede">Each one explains part of why licensing spread — and each comes with a real upside for users too.</p>
+      </div>
+      <div class="ledger-grid cols-3 reveal">
+        <div class="ledger-entry">
+          <div class="entry-head"><span class="entry-mark">+01</span><h3 data-i18n="s3.e1.h3">Steady, predictable revenue</h3></div>
+          <p data-i18n="s3.e1.p">One-time sales left companies guessing at the next sale; subscriptions turn that into a constant stream. Streaming services collect small recurring fees from millions of users, adding up to revenue stable enough to fund new features and infrastructure — part of why services keep improving instead of stagnating after launch.</p>
+        </div>
+        <div class="ledger-entry">
+          <div class="entry-head"><span class="entry-mark">+02</span><h3 data-i18n="s3.e2.h3">Continuous updates, less hassle</h3></div>
+          <p data-i18n="s3.e2.p">Updates used to mean buying a whole new version. Licensed and subscription products update automatically over the internet — bugs fixed, security patched, features added without anyone reinstalling anything. Keeping everyone on the same version also makes support simpler.</p>
+        </div>
+        <div class="ledger-entry">
+          <div class="entry-head"><span class="entry-mark">+03</span><h3 data-i18n="s3.e3.h3">Real control over digital content</h3></div>
+          <p data-i18n="s3.e3.p">Because digital files copy perfectly and spread easily, companies use licensing and DRM to protect what they've built and reduce piracy. Streaming platforms grant temporary access instead of permanent files — also what makes a near-unlimited library affordable in the first place.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section ledger-section is-debit" id="fineprint">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <div class="eyebrow is-risk"><span data-i18n="s4.eyebrow">§04 / THE FINE PRINT</span></div>
+        <h2 data-i18n="s4.h2">Four costs buried in most agreements.</h2>
+        <p class="lede" data-i18n="s4.lede">The same systems that make licensing attractive come with real trade-offs most people accept without reading.</p>
+      </div>
+      <div class="ledger-grid reveal">
+        <div class="ledger-entry">
+          <div class="entry-head"><span class="entry-mark">−01</span><h3 data-i18n="s4.e1.h3">Loss of ownership</h3></div>
+          <p data-i18n="s4.e1.p">A purchase used to mean permanent control; now access depends entirely on a subscription staying active. Movies, music, or books can vanish from a platform the moment a licensing deal changes — a library you thought you had can disappear overnight.</p>
+        </div>
+        <div class="ledger-entry">
+          <div class="entry-head"><span class="entry-mark">−02</span><h3 data-i18n="s4.e2.h3">Subscription fatigue</h3></div>
+          <p data-i18n="s4.e2.p">Music, video, cloud storage, software, gaming, online learning — each fee looks small alone, but combined they add up fast. Companies splitting features across multiple subscriptions only accelerates the climb from "convenient" to "expensive."</p>
+        </div>
+        <div class="ledger-entry">
+          <div class="entry-head"><span class="entry-mark">−03</span><h3 data-i18n="s4.e3.h3">Dependence on company servers</h3></div>
+          <p data-i18n="s4.e3.p">Licensed products often only work while connected to a company's servers or verification systems. If a company shuts down a service or discontinues support, paying customers can lose access immediately — with little say in the decision.</p>
+        </div>
+        <div class="ledger-entry">
+          <div class="entry-head"><span class="entry-mark">−04</span><h3 data-i18n="s4.e4.h3">Restricted rights</h3></div>
+          <p data-i18n="s4.e4.p">Long terms-and-conditions agreements that few people read often limit installs to a set number of devices, restrict sharing across households, or block repairs and modifications a real owner could normally make.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="balance">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <div class="eyebrow"><span data-i18n="s5.eyebrow">§05 / FINDING THE BALANCE</span></div>
+        <h2 data-i18n="s5.h2">Who actually has to fix this.</h2>
+        <p class="lede" data-i18n="s5.lede">Licensing needs a counterweight on each side — company, regulator, and consumer alike.</p>
+      </div>
+      <div class="ethic-list reveal">
+        <div class="ethic-row">
+          <span class="ethic-tag" data-i18n="s5.r1.tag">Companies</span>
+          <p data-i18n="s5.r1.p">Write terms people can actually read, and be upfront when access depends on a server staying online.</p>
+        </div>
+        <div class="ethic-row">
+          <span class="ethic-tag" data-i18n="s5.r2.tag">Regulators</span>
+          <p data-i18n="s5.r2.p">Modernize consumer-rights law for products that were never designed to be permanently owned.</p>
+        </div>
+        <div class="ethic-row">
+          <span class="ethic-tag" data-i18n="s5.r3.tag">Consumers</span>
+          <p data-i18n="s5.r3.p">Audit recurring charges regularly — subscription fatigue is easiest to fight before it becomes automatic.</p>
+        </div>
+        <div class="ethic-row">
+          <span class="ethic-tag" data-i18n="s5.r4.tag">Platforms</span>
+          <p data-i18n="s5.r4.p">Make cancellation and data or file export as easy as signing up was.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="conclusion">
+    <div class="wrap">
+      <div class="balance-statement reveal">
+        <div class="eyebrow"><span data-i18n="s6.eyebrow">§06 / THE BOTTOM LINE</span></div>
+        <h2 data-i18n="s6.h2">Convenience now, conditions always.</h2>
+      </div>
+      <div class="prose reveal" style="margin-top:28px;">
+        <p data-i18n="s6.p1">Licensing has become central to modern digital life — companies get steady revenue and easier maintenance, users get continuous updates and low upfront costs. Streaming, cloud tools, and online apps have made entertainment and productivity more accessible than buying everything outright ever was.</p>
+        <p data-i18n="s6.p2">But none of that changes what licensing actually is: temporary, revocable access. Ownership doesn't disappear by accident here — it's redefined, one terms-of-service agreement at a time. The real question isn't whether to license something. It's whether you read what you agreed to.</p>
+      </div>
+
+      <div class="balance-cols reveal">
+        <div class="balance-col credit">
+          <span class="label" data-i18n="bal.credit.label">WHAT YOU GET</span>
+          <span data-i18n="bal.credit.1">Lower upfront cost</span>
+          <span data-i18n="bal.credit.2">Continuous updates &amp; security</span>
+          <span data-i18n="bal.credit.3">Access to huge libraries instantly</span>
+          <span data-i18n="bal.credit.4">Predictable company investment</span>
+        </div>
+        <div class="balance-divider"></div>
+        <div class="balance-col debit">
+          <span class="label" data-i18n="bal.debit.label">WHAT YOU SIGNED AWAY</span>
+          <span data-i18n="bal.debit.1">Permanent ownership</span>
+          <span data-i18n="bal.debit.2">Control if the company shuts down</span>
+          <span data-i18n="bal.debit.3">A flat, predictable monthly bill</span>
+          <span data-i18n="bal.debit.4">Full rights to modify what you bought</span>
+        </div>
+      </div>
+
+      <p class="closing-line reveal" data-i18n="s6.closing">You're not buying the thing. You're renting permission to use it.</p>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <span data-i18n="footer.note">Independent research on the culture of licensing.</span>
+  <a href="#intro" data-i18n="footer.top">Back to the top ↑</a>
+</footer>
+
+<script>
+  const track = document.getElementById('tickerTrack');
+  track.innerHTML += track.innerHTML;
+
+  const progress = document.getElementById('progress');
+  function updateProgress(){
+    const h = document.documentElement;
+    const scrolled = h.scrollTop;
+    const max = h.scrollHeight - h.clientHeight;
+    progress.style.width = (max > 0 ? (scrolled / max) * 100 : 0) + '%';
+  }
+  document.addEventListener('scroll', updateProgress, { passive:true });
+  updateProgress();
+
+  const revealEls = document.querySelectorAll('.reveal');
+  const revealObserver = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting){
+        entry.target.classList.add('is-visible');
+        revealObserver.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.12, rootMargin: '0px 0px -60px 0px' });
+  revealEls.forEach(el => revealObserver.observe(el));
+
+  const railLinks = document.querySelectorAll('.rail a');
+  const sections = document.querySelectorAll('main section[id]');
+  const sectionObserver = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      const link = document.querySelector('.rail a[data-target="' + entry.target.id + '"]');
+      if (!link) return;
+      if (entry.isIntersecting){
+        railLinks.forEach(l => l.classList.remove('active'));
+        link.classList.add('active');
+      }
+    });
+  }, { threshold: 0.5 });
+  sections.forEach(s => sectionObserver.observe(s));
+
+  /* ---------------- page translations ---------------- */
+  let currentLang = 'en';
+  const translations = {
+    en: {
+      "hint.highlight":"Highlight any text to translate it",
+      "nav.01":"01 · terms","nav.02":"02 · renting","nav.03":"03 · the case","nav.04":"04 · fine print","nav.05":"05 · balance","nav.06":"06 · bottom line",
+      "hero.eyebrow":"THE CULTURE OF LICENSING",
+      "hero.h1":"You don't own it anymore. <em>You're renting it.</em>",
+      "hero.sub":"From software to streaming to your car's features, more of what you \"buy\" today is really just permission to use it — for as long as you keep paying. Here's what's in the lease.",
+      "hero.scrollcue":"Read the terms",
+      "ticker.1":"MUSIC STREAMING","ticker.2":"CLOUD STORAGE","ticker.3":"SOFTWARE LICENSES","ticker.4":"GAMING MEMBERSHIPS",
+      "ticker.5":"VIDEO PLATFORMS","ticker.6":"ONLINE LEARNING","ticker.7":"PRODUCTIVITY TOOLS","ticker.8":"SMART DEVICE FEATURES",
+      "s1.eyebrow":"§01 / READING THE TERMS",
+      "s1.h2":"Buying something used to mean owning it.",
+      "s1.p1":"Many of the products and services people use today — software, music, movies, streaming platforms, digital tools, even some physical devices — now require a license or subscription to access legally. Instead of fully owning products, consumers increasingly pay for permission to use them under specific conditions.",
+      "s1.p2":"This shift, the \"culture of licensing,\" reflects a change in the relationship between companies and consumers, driven by digital technology and the internet — licensing gives companies a more stable, profitable model, but it also raises real concerns about ownership, cost, and consumer rights.",
+      "s1.chip":"Now licensed instead of owned: software · music · movies · car features · smart devices",
+      "s2.eyebrow":"§02 / FROM OWNING TO RENTING",
+      "s2.h2":"Digital content broke the old ownership model.",
+      "s2.lede":"For most of history, buying something meant having it for good. Digital content changed the math.",
+      "s2.p1":"Buying a book, a CD, or software once meant using it indefinitely — physical ownership gave consumers full control. Digital content broke that model because it could be copied and distributed freely online, so companies turned to licensing to control access and protect their intellectual property.",
+      "s2.p2":"Software led the shift first, selling \"licenses to use\" instead of permanent copies, and subscription models followed. Today that same logic has spread well beyond software — into cars, video games, and smart devices that depend on ongoing payments to keep working.",
+      "s2.node1.tag":"BEFORE","s2.node1.h3":"Buy once, own forever","s2.node1.p":"A purchase meant permanent, unconditional control.",
+      "s2.node2.tag":"THE BREAK","s2.node2.h3":"Digital content gets easy to copy","s2.node2.p":"The internet made unlimited, free copies possible — licensing became the fix.",
+      "s2.node3.tag":"NOW","s2.node3.h3":"You license access, not ownership","s2.node3.p":"Software, media, even cars now run on permission instead of possession.",
+      "s3.eyebrow":"§03 / THE CASE FOR LICENSING",
+      "s3.h2":"Three reasons this model took over.",
+      "s3.lede":"Each one explains part of why licensing spread — and each comes with a real upside for users too.",
+      "s3.e1.h3":"Steady, predictable revenue","s3.e1.p":"One-time sales left companies guessing at the next sale; subscriptions turn that into a constant stream. Streaming services collect small recurring fees from millions of users, adding up to revenue stable enough to fund new features and infrastructure — part of why services keep improving instead of stagnating after launch.",
+      "s3.e2.h3":"Continuous updates, less hassle","s3.e2.p":"Updates used to mean buying a whole new version. Licensed and subscription products update automatically over the internet — bugs fixed, security patched, features added without anyone reinstalling anything. Keeping everyone on the same version also makes support simpler.",
+      "s3.e3.h3":"Real control over digital content","s3.e3.p":"Because digital files copy perfectly and spread easily, companies use licensing and DRM to protect what they've built and reduce piracy. Streaming platforms grant temporary access instead of permanent files — also what makes a near-unlimited library affordable in the first place.",
+      "s4.eyebrow":"§04 / THE FINE PRINT",
+      "s4.h2":"Four costs buried in most agreements.",
+      "s4.lede":"The same systems that make licensing attractive come with real trade-offs most people accept without reading.",
+      "s4.e1.h3":"Loss of ownership","s4.e1.p":"A purchase used to mean permanent control; now access depends entirely on a subscription staying active. Movies, music, or books can vanish from a platform the moment a licensing deal changes — a library you thought you had can disappear overnight.",
+      "s4.e2.h3":"Subscription fatigue","s4.e2.p":"Music, video, cloud storage, software, gaming, online learning — each fee looks small alone, but combined they add up fast. Companies splitting features across multiple subscriptions only accelerates the climb from \"convenient\" to \"expensive.\"",
+      "s4.e3.h3":"Dependence on company servers","s4.e3.p":"Licensed products often only work while connected to a company's servers or verification systems. If a company shuts down a service or discontinues support, paying customers can lose access immediately — with little say in the decision.",
+      "s4.e4.h3":"Restricted rights","s4.e4.p":"Long terms-and-conditions agreements that few people read often limit installs to a set number of devices, restrict sharing across households, or block repairs and modifications a real owner could normally make.",
+      "s5.eyebrow":"§05 / FINDING THE BALANCE",
+      "s5.h2":"Who actually has to fix this.",
+      "s5.lede":"Licensing needs a counterweight on each side — company, regulator, and consumer alike.",
+      "s5.r1.tag":"Companies","s5.r1.p":"Write terms people can actually read, and be upfront when access depends on a server staying online.",
+      "s5.r2.tag":"Regulators","s5.r2.p":"Modernize consumer-rights law for products that were never designed to be permanently owned.",
+      "s5.r3.tag":"Consumers","s5.r3.p":"Audit recurring charges regularly — subscription fatigue is easiest to fight before it becomes automatic.",
+      "s5.r4.tag":"Platforms","s5.r4.p":"Make cancellation and data or file export as easy as signing up was.",
+      "s6.eyebrow":"§06 / THE BOTTOM LINE",
+      "s6.h2":"Convenience now, conditions always.",
+      "s6.p1":"Licensing has become central to modern digital life — companies get steady revenue and easier maintenance, users get continuous updates and low upfront costs. Streaming, cloud tools, and online apps have made entertainment and productivity more accessible than buying everything outright ever was.",
+      "s6.p2":"But none of that changes what licensing actually is: temporary, revocable access. Ownership doesn't disappear by accident here — it's redefined, one terms-of-service agreement at a time. The real question isn't whether to license something. It's whether you read what you agreed to.",
+      "bal.credit.label":"WHAT YOU GET","bal.credit.1":"Lower upfront cost","bal.credit.2":"Continuous updates &amp; security","bal.credit.3":"Access to huge libraries instantly","bal.credit.4":"Predictable company investment",
+      "bal.debit.label":"WHAT YOU SIGNED AWAY","bal.debit.1":"Permanent ownership","bal.debit.2":"Control if the company shuts down","bal.debit.3":"A flat, predictable monthly bill","bal.debit.4":"Full rights to modify what you bought",
+      "s6.closing":"You're not buying the thing. You're renting permission to use it.",
+      "footer.note":"Independent research on the culture of licensing.",
+      "footer.top":"Back to the top ↑"
+    },
+    es: {
+      "hint.highlight":"Selecciona cualquier texto para traducirlo",
+      "nav.01":"01 · contrato","nav.02":"02 · rentar","nav.03":"03 · a favor","nav.04":"04 · letra pequeña","nav.05":"05 · equilibrio","nav.06":"06 · conclusión",
+      "hero.eyebrow":"LA CULTURA DE LAS LICENCIAS",
+      "hero.h1":"Ya no eres dueño. <em>Estás rentando.</em>",
+      "hero.sub":"Desde el software hasta el streaming y las funciones de tu auto, más de lo que \"compras\" hoy es en realidad permiso para usarlo — mientras sigas pagando. Esto es lo que dice el contrato.",
+      "hero.scrollcue":"Lee el contrato",
+      "ticker.1":"STREAMING DE MÚSICA","ticker.2":"ALMACENAMIENTO EN LA NUBE","ticker.3":"LICENCIAS DE SOFTWARE","ticker.4":"MEMBRESÍAS DE VIDEOJUEGOS",
+      "ticker.5":"PLATAFORMAS DE VIDEO","ticker.6":"APRENDIZAJE EN LÍNEA","ticker.7":"HERRAMIENTAS DE PRODUCTIVIDAD","ticker.8":"FUNCIONES DE DISPOSITIVOS INTELIGENTES",
+      "s1.eyebrow":"§01 / LEYENDO EL CONTRATO",
+      "s1.h2":"Comprar algo solía significar ser dueño de ello.",
+      "s1.p1":"Muchos de los productos y servicios que usamos hoy — software, música, películas, plataformas de streaming, herramientas digitales e incluso algunos dispositivos físicos — ahora requieren una licencia o suscripción para usarse legalmente. En lugar de ser dueños por completo, los consumidores pagan cada vez más por permiso para usarlos bajo ciertas condiciones.",
+      "s1.p2":"Este cambio, la \"cultura de las licencias\", refleja una transformación en la relación entre empresas y consumidores, impulsada por la tecnología digital e internet — las licencias dan a las empresas un modelo más estable y rentable, pero también plantean preocupaciones reales sobre propiedad, costos y derechos del consumidor.",
+      "s1.chip":"Ahora se licencia en vez de poseerse: software · música · películas · funciones de autos · dispositivos inteligentes",
+      "s2.eyebrow":"§02 / DE SER DUEÑO A RENTAR",
+      "s2.h2":"El contenido digital rompió el viejo modelo de propiedad.",
+      "s2.lede":"Durante casi toda la historia, comprar algo significaba tenerlo para siempre. El contenido digital cambió esa cuenta.",
+      "s2.p1":"Comprar un libro, un CD o un software una vez significaba poder usarlo indefinidamente — la propiedad física le daba al consumidor control total. El contenido digital rompió ese modelo porque podía copiarse y distribuirse libremente por internet, así que las empresas recurrieron a las licencias para controlar el acceso y proteger su propiedad intelectual.",
+      "s2.p2":"El software fue de los primeros en adoptar este cambio, vendiendo \"licencias de uso\" en lugar de copias permanentes, y los modelos de suscripción le siguieron. Hoy esa misma lógica se ha extendido mucho más allá del software — a autos, videojuegos y dispositivos inteligentes que dependen de pagos continuos para seguir funcionando.",
+      "s2.node1.tag":"ANTES","s2.node1.h3":"Comprabas una vez, eras dueño para siempre","s2.node1.p":"Una compra significaba control permanente e incondicional.",
+      "s2.node2.tag":"LA RUPTURA","s2.node2.h3":"El contenido digital se vuelve fácil de copiar","s2.node2.p":"Internet hizo posibles las copias ilimitadas y gratuitas — las licencias fueron la solución.",
+      "s2.node3.tag":"AHORA","s2.node3.h3":"Licencias acceso, no propiedad","s2.node3.p":"Software, medios e incluso autos ahora funcionan con permiso en lugar de posesión.",
+      "s3.eyebrow":"§03 / EL CASO A FAVOR",
+      "s3.h2":"Tres razones por las que este modelo se impuso.",
+      "s3.lede":"Cada una explica parte de por qué se expandieron las licencias — y cada una trae una ventaja real para el usuario.",
+      "s3.e1.h3":"Ingresos estables y predecibles","s3.e1.p":"Las ventas únicas dejaban a las empresas adivinando la próxima venta; las suscripciones convierten eso en un flujo constante. Las plataformas de streaming cobran pequeñas tarifas recurrentes a millones de usuarios, que suman ingresos lo bastante estables para financiar nuevas funciones e infraestructura — parte de por qué los servicios siguen mejorando en lugar de estancarse.",
+      "s3.e2.h3":"Actualizaciones continuas, menos complicaciones","s3.e2.p":"Antes, actualizar significaba comprar una versión completamente nueva. Los productos licenciados se actualizan automáticamente por internet — errores corregidos, seguridad parchada, funciones añadidas sin reinstalar nada. Mantener a todos en la misma versión también facilita el soporte técnico.",
+      "s3.e3.h3":"Control real sobre el contenido digital","s3.e3.p":"Como los archivos digitales se copian a la perfección, las empresas usan licencias y DRM para proteger lo que construyeron y reducir la piratería. Las plataformas de streaming otorgan acceso temporal en lugar de archivos permanentes — lo cual también hace posible una biblioteca casi ilimitada a un precio accesible.",
+      "s4.eyebrow":"§04 / LA LETRA PEQUEÑA",
+      "s4.h2":"Cuatro costos escondidos en la mayoría de los contratos.",
+      "s4.lede":"Los mismos sistemas que hacen atractivas las licencias traen compromisos reales que casi nadie nota hasta leerlos con cuidado.",
+      "s4.e1.h3":"Pérdida de propiedad","s4.e1.p":"Antes, una compra significaba control permanente; ahora el acceso depende por completo de que la suscripción siga activa. Películas, música o libros pueden desaparecer de una plataforma en el momento en que cambia un acuerdo de licencia — una biblioteca que creías tener puede esfumarse de la noche a la mañana.",
+      "s4.e2.h3":"Fatiga de suscripciones","s4.e2.p":"Música, video, almacenamiento en la nube, software, videojuegos, aprendizaje en línea — cada tarifa parece pequeña por separado, pero juntas suman rápido. Que las empresas dividan funciones entre varias suscripciones solo acelera el paso de \"conveniente\" a \"costoso\".",
+      "s4.e3.h3":"Dependencia de los servidores de la empresa","s4.e3.p":"Los productos licenciados a menudo solo funcionan conectados a los servidores o sistemas de verificación de una empresa. Si una empresa cierra un servicio o deja de darle soporte, los clientes que pagaron pueden perder el acceso de inmediato — con poca o ninguna voz en la decisión.",
+      "s4.e4.h3":"Derechos restringidos","s4.e4.p":"Los largos términos y condiciones que casi nadie lee suelen limitar las instalaciones a un número fijo de dispositivos, restringir el uso compartido entre hogares o bloquear reparaciones y modificaciones que un dueño real normalmente podría hacer.",
+      "s5.eyebrow":"§05 / ENCONTRAR EL EQUILIBRIO",
+      "s5.h2":"Quién tiene que resolver esto en realidad.",
+      "s5.lede":"Las licencias necesitan un contrapeso de cada lado — empresa, regulador y consumidor por igual.",
+      "s5.r1.tag":"Empresas","s5.r1.p":"Escribir términos que la gente realmente pueda leer, y ser claras cuando el acceso depende de que un servidor siga en línea.",
+      "s5.r2.tag":"Reguladores","s5.r2.p":"Modernizar las leyes de derechos del consumidor para productos que nunca se diseñaron para ser propiedad permanente.",
+      "s5.r3.tag":"Consumidores","s5.r3.p":"Revisar regularmente los cargos recurrentes — la fatiga de suscripciones es más fácil de combatir antes de que se vuelva automática.",
+      "s5.r4.tag":"Plataformas","s5.r4.p":"Hacer que cancelar y exportar tus datos o archivos sea tan fácil como darse de alta.",
+      "s6.eyebrow":"§06 / LA CONCLUSIÓN",
+      "s6.h2":"Conveniencia ahora, condiciones siempre.",
+      "s6.p1":"Las licencias se volvieron centrales en la vida digital moderna — las empresas obtienen ingresos estables y mantenimiento más sencillo, los usuarios obtienen actualizaciones continuas y costos iniciales bajos. El streaming, las herramientas en la nube y las apps en línea han hecho el entretenimiento y la productividad más accesibles que comprarlo todo de una vez.",
+      "s6.p2":"Pero nada de eso cambia lo que las licencias realmente son: acceso temporal y revocable. La propiedad no desaparece aquí por accidente — se redefine, un acuerdo de términos de servicio a la vez. La pregunta real no es si licenciar algo. Es si leíste lo que aceptaste.",
+      "bal.credit.label":"LO QUE OBTIENES","bal.credit.1":"Costo inicial más bajo","bal.credit.2":"Actualizaciones y seguridad continuas","bal.credit.3":"Acceso instantáneo a bibliotecas enormes","bal.credit.4":"Inversión predecible de la empresa",
+      "bal.debit.label":"LO QUE CEDISTE","bal.debit.1":"La propiedad permanente","bal.debit.2":"Control si la empresa cierra","bal.debit.3":"Una factura mensual fija y predecible","bal.debit.4":"Derecho total a modificar lo que compraste",
+      "s6.closing":"No estás comprando la cosa. Estás rentando el permiso para usarla.",
+      "footer.note":"Investigación independiente sobre la cultura de las licencias.",
+      "footer.top":"Volver arriba ↑"
+    }
+  };
+
+  function applyLang(lang){
+    currentLang = lang;
+    document.querySelectorAll('[data-i18n]').forEach(el => {
+      const key = el.getAttribute('data-i18n');
+      const val = translations[lang][key];
+      if (val !== undefined) el.innerHTML = val;
+    });
+    document.documentElement.lang = lang;
+    document.querySelectorAll('.lang-btn').forEach(b => b.classList.toggle('active', b.dataset.lang === lang));
+  }
+  document.querySelectorAll('.lang-btn').forEach(btn => {
+    btn.addEventListener('click', () => applyLang(btn.dataset.lang));
+  });
+
+  /* ---------------- highlight-to-translate (desktop + mobile) ---------------- */
+  const trPopup = document.getElementById('trPopup');
+  const trText  = document.getElementById('trText');
+  let translateTimer = null;
+
+  function hidePopup(){
+    trPopup.classList.remove('is-visible');
+  }
+
+  /* Position popup above or below the selection using its bounding rect,
+     so it works whether the user used a mouse or a finger. */
+  function showPopupAtSelection(text){
+    const sel = window.getSelection();
+    if (!sel || !sel.rangeCount){ return; }
+
+    const range = sel.getRangeAt(0);
+    const rect  = range.getBoundingClientRect();
+
+    /* Clamp horizontally so popup never bleeds off screen */
+    const popupW = 260;
+    const left   = Math.min(
+      Math.max(8, rect.left + window.scrollX + rect.width / 2 - popupW / 2),
+      window.innerWidth - popupW - 8
+    );
+
+    /* Place below selection; if too close to bottom edge, go above */
+    const spaceBelow = window.innerHeight - rect.bottom;
+    const top = spaceBelow > 90
+      ? rect.bottom + window.scrollY + 10
+      : rect.top   + window.scrollY - 80;
+
+    trText.textContent = text;
+    trPopup.style.left  = left + 'px';
+    trPopup.style.top   = top  + 'px';
+    trPopup.classList.add('is-visible');
+  }
+
+  async function translateSelection(){
+    const sel  = window.getSelection();
+    const text = sel ? sel.toString().trim() : '';
+    if (!text || text.length > 200){ hidePopup(); return; }
+
+    /* Show a loading indicator immediately */
+    showPopupAtSelection('…');
+
+    const targetLang = currentLang === 'en' ? 'es' : 'en';
+    try{
+      const res = await fetch(
+        `https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=${targetLang}&dt=t&q=${encodeURIComponent(text)}`
+      );
+      if (!res.ok) throw new Error('bad response');
+      const data = await res.json();
+      const translated = data[0].map(seg => seg[0]).join('');
+      showPopupAtSelection(translated || '—');
+    }catch(err){
+      showPopupAtSelection('Translation unavailable right now.');
+    }
+  }
+
+  /* selectionchange fires on both desktop and mobile whenever selected
+     text changes. We debounce it so we only translate after the user
+     has finished dragging their selection. */
+  document.addEventListener('selectionchange', () => {
+    clearTimeout(translateTimer);
+    const sel  = window.getSelection();
+    const text = sel ? sel.toString().trim() : '';
+    if (!text){ hidePopup(); return; }
+    /* Short delay: 400ms on mobile (finger still may be moving),
+       250ms on desktop (mouseup will have fired already). */
+    const delay = window.matchMedia('(pointer: coarse)').matches ? 400 : 250;
+    translateTimer = setTimeout(() => {
+      if (trPopup.contains(document.activeElement)) return;
+      translateSelection();
+    }, delay);
+  });
+
+  /* Hide on tap/click outside the popup */
+  document.addEventListener('pointerdown', (e) => {
+    if (!trPopup.contains(e.target)) hidePopup();
+  });
+  document.addEventListener('scroll', hidePopup, { passive:true });
+</script>
+
+</body>
+</html>
